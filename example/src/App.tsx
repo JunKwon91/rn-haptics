@@ -5,7 +5,11 @@ export default function App() {
   return (
     <View style={styles.container}>
       <Text>햅틱 테스트</Text>
-      <Button title={'진동!'} onPress={() => trigger('success')} />
+      <View style={styles.buttons}>
+        <Button title="success" onPress={() => trigger('success')} />
+        <Button title="warning" onPress={() => trigger('warning')} />
+        <Button title="error" onPress={() => trigger('error')} />
+      </View>
     </View>
   );
 }
@@ -15,5 +19,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  buttons: {
+    marginTop: 16,
+    gap: 12,
   },
 });
