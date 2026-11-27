@@ -16,5 +16,9 @@ Pod::Spec.new do |s|
   s.source_files = "ios/**/*.{h,m,mm,swift,cpp}"
   s.private_header_files = "ios/**/*.h"
 
+  # Apple Core Haptics 프레임워크를 라이브러리에 연결합니다.
+  # iOS의 CHHapticEngine 등 실제 구현을 링커가 찾도록 합니다.
+  s.frameworks = 'CoreHaptics'
+  
   install_modules_dependencies(s)
 end
