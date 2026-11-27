@@ -9,6 +9,7 @@ export default function App() {
         <Button title="success" onPress={() => trigger('success')} />
         <Button title="warning" onPress={() => trigger('warning')} />
         <Button title="error" onPress={() => trigger('error')} />
+        <Button title="unknown" onPress={() => trigger('unknown')} />
       </View>
     </View>
   );
