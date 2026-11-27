@@ -1,2 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- 진동 기능을 사용할 수 있도록 선언하는 일반 권한 -->
+  <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>
