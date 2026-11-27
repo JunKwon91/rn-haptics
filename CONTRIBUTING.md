@@ -1,108 +1,101 @@
-# Contributing
+# 개발 가이드
 
-Contributions are always welcome, no matter how large or small!
+이 문서는 저장소를 내려받아 라이브러리를 개발하고 검증하는 방법을 설명합니다.
 
-We want this community to be friendly and respectful to each other. Please follow it in all your interactions with the project. Before contributing, please read the [code of conduct](./CODE_OF_CONDUCT.md).
+## 프로젝트 구조
 
-## Development workflow
+[Yarn workspaces](https://yarnpkg.com/features/workspaces)로 관리하는 모노레포입니다.
 
-This project is a monorepo managed using [Yarn workspaces](https://yarnpkg.com/features/workspaces). It contains the following packages:
+- 저장소 루트: 라이브러리 패키지 (`src/`, `ios/`, `android/`)
+- `example/`: 라이브러리를 사용하는 example 앱
 
-- The library package in the root directory.
-- An example app in the `example/` directory.
+## 개발 환경 준비
 
-To get started with the project, make sure you have the correct version of [Node.js](https://nodejs.org/) installed. See the [`.nvmrc`](./.nvmrc) file for the version used in this project.
+Node.js는 [`.nvmrc`](./.nvmrc)에 적힌 버전을 사용합니다.
 
-Run `yarn` in the root directory to install the required dependencies for each package:
+루트 디렉터리에서 `yarn`을 실행해 의존성을 설치합니다.
 
 ```sh
 yarn
 ```
 
-> Since the project relies on Yarn workspaces, you cannot use [`npm`](https://github.com/npm/cli) for development without manually migrating.
+> Yarn workspaces 기반이므로 개발에는 `npm`을 사용할 수 없습니다.
 
-The [example app](/example/) demonstrates usage of the library. You need to run it to test any changes you make.
+## example 앱 실행
 
-It is configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example app. Changes to the library's JavaScript code will be reflected in the example app without a rebuild, but native code changes will require a rebuild of the example app.
+example 앱은 로컬 라이브러리 소스를 직접 사용합니다.
 
-If you want to use Android Studio or Xcode to edit the native code, you can open the `example/android` or `example/ios` directories respectively in those editors. To edit the Objective-C or Swift files, open `example/ios/RnHapticsExample.xcworkspace` in Xcode and find the source files at `Pods > Development Pods > @junkwon91/rn-haptics`.
-
-To edit the Java or Kotlin files, open `example/android` in Android studio and find the source files at `junkwon91-rn-haptics` under `Android`.
-
-You can use various commands from the root directory to work with the project.
-
-To start the packager:
+- JavaScript 코드 변경: 다시 빌드하지 않아도 Metro에서 다시 불러오면 반영됩니다.
+- 네이티브 코드 변경: example 앱을 다시 빌드해야 반영됩니다.
 
 ```sh
+# Metro 서버 실행
 yarn example start
-```
 
-To run the example app on Android:
-
-```sh
+# Android에서 실행
 yarn example android
-```
 
-To run the example app on iOS:
-
-```sh
+# iOS에서 실행
 yarn example ios
 ```
 
-To confirm that the app is running with the new architecture, you can check the Metro logs for a message like this:
+New Architecture로 실행 중인지는 Metro 로그에서 확인할 수 있습니다. `"fabric":true`와 `"concurrentRoot":true`가 보이면 됩니다.
 
 ```sh
 Running "RnHapticsExample" with {"fabric":true,"initialProps":{"concurrentRoot":true},"rootTag":1}
 ```
 
-Note the `"fabric":true` and `"concurrentRoot":true` properties.
+### 실기기 연결
 
-Make sure your code passes TypeScript:
+- iOS: 기기가 Mac과 같은 Wi-Fi에 연결되어 있어야 Metro에 접속할 수 있습니다. 앱은 빌드할 때 기록된 Mac IP로 접속합니다.
+- Android: USB로 연결한 뒤 Metro 포트를 연결합니다. 기기가 여러 대면 `-s <기기ID>`로 대상을 지정합니다.
+
+  ```sh
+  adb reverse tcp:8081 tcp:8081
+  ```
+
+## 네이티브 코드 편집
+
+- iOS: Xcode에서 `example/ios/RnHapticsExample.xcworkspace`를 열고 `Pods > Development Pods > @junkwon91/rn-haptics`에서 파일을 찾습니다.
+- Android: Android Studio에서 `example/android`를 열고 `Android` 보기의 `junkwon91_rn-haptics` 모듈에서 파일을 찾습니다.
+
+> 라이브러리의 `android/` 폴더를 Android Studio에서 단독으로 열면 React Native Gradle 플러그인을 찾지 못해 동기화에 실패합니다. 항상 `example/android`를 엽니다.
+
+## 검증
+
+변경 후 아래 명령이 모두 통과해야 합니다.
 
 ```sh
+# TypeScript 타입 검사
 yarn typecheck
-```
 
-To check for linting errors, run the following:
-
-```sh
+# ESLint 검사 (--fix로 자동 수정)
 yarn lint
-```
 
-To fix formatting errors, run the following:
-
-```sh
-yarn lint --fix
-```
-
-Remember to add tests for your change if possible. Run the unit tests by:
-
-```sh
+# Jest 유닛 테스트
 yarn test
 ```
 
+Jest 테스트는 JS 레이어(네이티브 모듈 호출, 비네이티브 fallback)만 검증합니다. 실제 진동은 example 앱을 실기기에서 실행해 확인합니다.
 
+## 스크립트
 
-### Scripts
+| 명령                   | 설명                       |
+| ---------------------- | -------------------------- |
+| `yarn`                 | 의존성 설치                |
+| `yarn typecheck`       | TypeScript 타입 검사       |
+| `yarn lint`            | ESLint 검사                |
+| `yarn test`            | Jest 유닛 테스트           |
+| `yarn example start`   | example 앱 Metro 서버 실행 |
+| `yarn example android` | example 앱 Android 실행    |
+| `yarn example ios`     | example 앱 iOS 실행        |
 
-The `package.json` file contains various scripts for common tasks:
+## 작업 흐름
 
-- `yarn`: setup project by installing dependencies.
-- `yarn typecheck`: type-check files with TypeScript.
-  - `yarn lint`: lint files with [ESLint](https://eslint.org/).
-    - `yarn test`: run unit tests with [Jest](https://jestjs.io/).
-  - `yarn example start`: start the Metro server for the example app.
-- `yarn example android`: run the example app on Android.
-- `yarn example ios`: run the example app on iOS.
-  
-### Sending a pull request
+- 변경은 `main`에서 기능 단위 브랜치를 만들어 진행하고, PR로 병합합니다.
+- PR마다 GitHub Actions CI(lint, test, build-library, build-android, build-ios)가 실행되며, 모두 통과한 뒤 병합합니다.
+- PR은 하나의 변경에 집중해 작게 유지합니다.
 
-> **Working on your first pull request?** You can learn how from this _free_ series: [How to Contribute to an Open Source Project on GitHub](https://app.egghead.io/playlists/how-to-contribute-to-an-open-source-project-on-github).
+## 행동 강령
 
-When you're sending a pull request:
-
-- Prefer small pull requests focused on one change.
-- Verify that linters and tests are passing.
-- Review the documentation to make sure it looks good.
-- Follow the pull request template when opening a pull request.
-- For pull requests that change the API or implementation, discuss with maintainers first by opening an issue.
+[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)를 따릅니다.
