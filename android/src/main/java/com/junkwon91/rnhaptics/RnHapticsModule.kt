@@ -5,8 +5,8 @@ import com.facebook.react.bridge.ReactApplicationContext
 class RnHapticsModule(reactContext: ReactApplicationContext) :
   NativeRnHapticsSpec(reactContext) {
 
-  override fun multiply(a: Double, b: Double): Double {
-    return a * b
+  override fun trigger(pattern: String) {
+    // 6장에서 Vibrator 구현 예정
   }
 
   companion object {

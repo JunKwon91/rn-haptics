@@ -1,10 +1,8 @@
 #import "RnHaptics.h"
 
 @implementation RnHaptics
-- (NSNumber *)multiply:(double)a b:(double)b {
-    NSNumber *result = @(a * b);
-
-    return result;
+- (void)trigger:(NSString *)pattern {
+  // 5장에서 Core Haptics 구현 예정
 }
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
