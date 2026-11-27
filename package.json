@@ -1,7 +1,7 @@
 {
   "name": "@junkwon91/rn-haptics",
   "version": "0.1.0",
-  "description": "ReactNative 햅틱 TurboModule",
+  "description": "React Native 햅틱 TurboModule",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
