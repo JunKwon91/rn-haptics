@@ -51,6 +51,19 @@ export function HapticsExample() {
 - 햅틱을 지원하지 않는 기기에서는 재생하지 않고 로그만 남깁니다.
 - web 등 네이티브가 아닌 플랫폼에서 호출하면 에러를 던집니다.
 
+## 구조
+
+`trigger(pattern)` 호출은 다음 순서로 네이티브까지 전달됩니다.
+
+```text
+trigger(pattern)                     src/trigger.native.tsx
+  → TurboModule (Codegen Spec)       src/NativeRnHaptics.ts
+  → iOS: Core Haptics                ios/RnHaptics.mm
+  → Android: Vibrator                android/src/main/java/com/junkwon91/rnhaptics/RnHapticsModule.kt
+```
+
+네이티브가 아닌 플랫폼에서는 `src/trigger.tsx`가 선택되어 에러를 던집니다.
+
 ## 동작 확인 환경
 
 | 플랫폼  | 기기 / OS                              | 확인한 내용                                      |
@@ -77,6 +90,8 @@ yarn example ios
 yarn example android
 ```
 
+Jest 테스트는 JS 래퍼의 호출 계약(인자 전달, 네이티브가 아닌 플랫폼에서의 에러)을 검증합니다. 실제 햅틱 재생은 위 「동작 확인 환경」의 실기기에서 확인했습니다.
+
 - iOS 실기기는 Mac과 같은 Wi-Fi에 연결되어 있어야 Metro에 접속할 수 있습니다.
 - Android 실기기는 USB 연결 후 `adb reverse tcp:8081 tcp:8081`이 필요합니다.
 
@@ -92,7 +107,7 @@ yarn example android
 
 ## 라이선스
 
-MIT
+[MIT](LICENSE)
 
 ---
 
