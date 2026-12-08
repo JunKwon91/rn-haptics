@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rn-haptics 기획서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/plan.css">
+<link rel="stylesheet" href="assets/hp.css">
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <b>rn-haptics</b>
+    <nav class="docs" aria-label="문서"><a href="index.html" aria-current="page">기획서</a><a href="report.html">결과 보고서</a></nav>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="목차">
+  <b>목차</b>
+  <ol>
+    <li><a href="#cover">문서 정보</a></li>
+    <li><a href="#overview">1. 개요</a></li>
+    <li><a href="#scope">2. 범위와 성공 기준</a></li>
+    <li><a href="#req">3. 요구사항</a></li>
+    <li><a href="#api">4. API 설계</a></li>
+    <li><a href="#arch">5. 구조 설계</a></li>
+    <li><a href="#screen">6. 예제 앱 화면</a></li>
+    <li><a href="#verify">7. 검증 계획</a></li>
+    <li><a href="#tech">8. 기술 결정</a></li>
+    <li><a href="#schedule">9. 일정</a></li>
+  </ol>
+</nav>
+
+<main class="sheet">
+<section class="cover" id="cover">
+  <p class="kind">기획서</p>
+  <h1>rn-haptics 햅틱 TurboModule 라이브러리 기획서</h1>
+  <p class="lead">React Native New Architecture의 TurboModule과 Codegen으로 JavaScript와 iOS·Android 네이티브 햅틱 API를 직접 연결하는 라이브러리의 기획서입니다. 구현을 시작하기 전에 정한 목표, 범위, 공개 API, 호출 구조, 검증 방법과 단계별 계획을 담았습니다.</p>
+  <div class="scroll"><table class="info">
+    <tbody>
+      <tr><th>문서명</th><td>rn-haptics 기획서</td><th>버전</th><td>v1.0</td></tr>
+      <tr><th>프로젝트</th><td><code>@junkwon91/rn-haptics</code> (개인 프로젝트)</td><th>작성</th><td>JunKwon91</td></tr>
+      <tr><th>기준 시점</th><td>Spec 작성 전 (스캐폴딩 직후)</td><th>플랫폼</th><td>React Native (iOS · Android)</td></tr>
+      <tr><th>담당</th><td>기획 · 개발 · 검증 1인</td><th>관련 문서</th><td><a href="report.html">결과 보고서</a></td></tr>
+    </tbody>
+  </table></div>
+  <h3>변경 이력</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>버전</th><th>일자</th><th>내용</th></tr></thead>
+    <tbody><tr><td>v1.0</td><td>2026.12.08</td><td>구현 전 기획 내용을 공개용 문서로 정리</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="overview">
+  <h2>1. 개요</h2>
+  <h3>1.1 배경</h3>
+  <p>React Native 앱에서 햅틱이 필요하면 보통 이미 만들어진 라이브러리를 설치해서 씁니다. 그러면 화면은 빨리 만들 수 있지만, JavaScript 호출이 어떤 경로로 iOS·Android 네이티브 API까지 가는지는 블랙박스로 남습니다. React Native 0.76부터 New Architecture가 기본값이 되면서 네이티브 모듈도 TurboModule과 Codegen 방식으로 옮겨 가고 있어, 이 연결을 직접 다뤄 보는 일이 점점 중요해졌습니다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>번호</th><th>문제</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td class="id">P1</td><td>네이티브 모듈을 직접 만들어 본 적이 없어 JS와 네이티브 사이 계약을 설명하지 못한다</td><td>네이티브 쪽 오류가 나면 원인을 라이브러리 이슈 검색에만 의존한다</td></tr>
+      <tr><td class="id">P2</td><td>iOS와 Android의 햅틱 API는 표현 방식이 다르다 (강도 값 vs 진동 시간)</td><td>같은 호출이 플랫폼마다 어떻게 바뀌는지 모르면 체감 차이를 조정할 수 없다</td></tr>
+      <tr><td class="id">P3</td><td>JS 테스트, 네이티브 빌드, 실기기 동작이 각각 무엇을 증명하는지 구분하지 않는다</td><td>테스트가 통과해도 실제 진동이 나는지는 따로 확인해야 한다는 점을 놓친다</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div>
+      <h3>1.2 앱 개발자가 얻는 것</h3>
+      <ul>
+        <li><code>trigger('success')</code> 한 줄로 두 플랫폼에서 같은 의미의 햅틱 재생</li>
+        <li>지원하지 않는 기기나 잘못된 패턴에서도 앱이 멈추지 않는 동작</li>
+        <li>버튼으로 바로 확인할 수 있는 example 앱</li>
+      </ul>
+    </div>
+    <div>
+      <h3>1.3 프로젝트 목표</h3>
+      <ul>
+        <li>TypeScript Spec → Codegen → 네이티브 구현 → JS 호출 → 검증까지 한 사이클을 직접 구현한다</li>
+        <li>iOS(Core Haptics)와 Android(Vibrator)의 네이티브 코드를 직접 작성한다</li>
+        <li>검증을 계층별로 나눠, 무엇이 확인됐고 무엇이 확인되지 않았는지 기록한다</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="scope">
+  <h2>2. 범위와 성공 기준</h2>
+  <h3>2.1 범위</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>구분</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><th>포함</th><td>TurboModule Spec과 Codegen, 공개 API <code>trigger(pattern)</code>, iOS Core Haptics 구현, Android Vibrator 구현, 비네이티브 플랫폼 fallback, example 앱, JS 단위 테스트, GitHub Actions CI, README와 개발 가이드</td></tr>
+      <tr><th>제외</th><td>npm 레지스트리 배포, Expo Go 지원, 사용자 정의 햅틱 패턴(길이·강도·반복 지정), 구 아키텍처(Bridge) 지원</td></tr>
+      <tr><th>후속</th><td>LottoStats 앱 연동, 패턴 타입 제한, iOS 햅틱 엔진 중단 복구, Android 네이티브 단위 테스트</td></tr>
+    </tbody>
+  </table></div>
+  <h3>2.2 성공 기준</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>번호</th><th>기준</th><th>확인 방법</th></tr></thead>
+    <tbody>
+      <tr><td class="id">S1</td><td>TypeScript Spec 하나에서 iOS·Android 네이티브 인터페이스가 생성된다</td><td>두 플랫폼 Codegen 생성물에서 <code>trigger</code> 선언 확인</td></tr>
+      <tr><td class="id">S2</td><td><code>success</code>·<code>warning</code>·<code>error</code>가 두 플랫폼 실기기에서 재생된다</td><td>iPhone · Android 실기기에서 패턴별 버튼 호출</td></tr>
+      <tr><td class="id">S3</td><td>지원하지 않는 패턴과 기기에서 앱이 멈추지 않는다</td><td>미지원 문자열 호출 시 진동 없이 경고 로그만 남는지 확인</td></tr>
+      <tr><td class="id">S4</td><td>JS 호출 계약을 자동 테스트로 지킨다</td><td>Jest로 인자 전달과 fallback 오류 검증</td></tr>
+      <tr><td class="id">S5</td><td>PR마다 정적 검사, 테스트, 라이브러리·양 플랫폼 빌드가 돈다</td><td>GitHub Actions 결과</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="req">
+  <h2>3. 요구사항</h2>
+  <h3>3.1 기능 요구사항</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>번호</th><th>요구사항</th><th>상세</th><th>관련 기준</th></tr></thead>
+    <tbody>
+      <tr><td class="id">F1</td><td>공개 API</td><td>앱은 <code>import { trigger } from '@junkwon91/rn-haptics'</code> 하나만 사용한다. 반환값은 없다</td><td>S1</td></tr>
+      <tr><td class="id">F2</td><td>패턴 재생</td><td><code>success</code> · <code>warning</code> · <code>error</code> 세 패턴을 플랫폼별 값으로 바꿔 단발 햅틱을 재생한다</td><td>S2</td></tr>
+      <tr><td class="id">F3</td><td>미지원 패턴</td><td>정의되지 않은 문자열은 재생하지 않고 경고 로그만 남긴다. 예외를 던지지 않는다</td><td>S3</td></tr>
+      <tr><td class="id">F4</td><td>미지원 기기</td><td>햅틱·진동 하드웨어가 없으면 재생하지 않고 로그만 남긴다</td><td>S3</td></tr>
+      <tr><td class="id">F5</td><td>비네이티브 플랫폼</td><td>web 등 네이티브 모듈이 없는 환경에서 호출하면 지원하지 않는다는 오류를 던진다</td><td>S4</td></tr>
+      <tr><td class="id">F6</td><td>example 앱</td><td>패턴별 버튼으로 실기기에서 바로 확인한다</td><td>S2, S3</td></tr>
+    </tbody>
+  </table></div>
+  <h3>3.2 비기능 요구사항</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>번호</th><th>요구사항</th><th>상세</th></tr></thead>
+    <tbody>
+      <tr><td class="id">N1</td><td>New Architecture 전용</td><td>TurboModule로만 등록한다. 구 Bridge 방식은 지원하지 않는다</td></tr>
+      <tr><td class="id">N2</td><td>지원 OS</td><td>Android minSdk 24. iOS는 React Native 기본 최소 버전을 따른다</td></tr>
+      <tr><td class="id">N3</td><td>생성 코드 불변</td><td>Codegen 생성물은 수정하지 않는다. Spec을 바꾸고 다시 생성한다</td></tr>
+      <tr><td class="id">N4</td><td>설치 조건 명시</td><td>네이티브 코드가 있어 앱 재빌드(iOS <code>pod install</code>)가 필요하고 Expo Go에서는 동작하지 않는다는 점을 README에 적는다</td></tr>
+      <tr><td class="id">N5</td><td>호출 비용</td><td>JS에서 값을 기다리지 않는 <code>void</code> 호출로 두어 버튼 반응을 막지 않는다</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="api">
+  <h2>4. API 설계</h2>
+  <h3>4.1 시그니처</h3>
+<pre><code><span class="c">// src/NativeRnHaptics.ts — Codegen이 읽는 계약</span>
+export interface Spec extends TurboModule {
+  trigger(pattern: string): void;
+}
+export default TurboModuleRegistry.getEnforcing&lt;Spec&gt;('RnHaptics');
+
+<span class="c">// 앱에서 사용</span>
+import { trigger } from '@junkwon91/rn-haptics';
+trigger('success');</code></pre>
+  <h3>4.2 패턴 정의</h3>
+  <p>iOS는 짧은 단발 햅틱(transient)의 강도로, Android는 기기 기본 세기의 단발 진동 길이로 패턴을 구분합니다. 두 플랫폼의 체감을 같게 맞추는 것은 목표로 두지 않습니다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>pattern</th><th>의미</th><th>iOS (Core Haptics 강도 0–1)</th><th>Android (진동 시간)</th></tr></thead>
+    <tbody>
+      <tr><td class="id"><code>success</code></td><td>완료·저장 같은 긍정 피드백</td><td>0.8</td><td>60ms</td></tr>
+      <tr><td class="id"><code>warning</code></td><td>주의가 필요한 상태</td><td>0.6</td><td>90ms</td></tr>
+      <tr><td class="id"><code>error</code></td><td>실패·거부</td><td>1.0</td><td>130ms</td></tr>
+      <tr><td class="id">그 외</td><td>정의되지 않은 입력</td><td colspan="2">재생하지 않고 경고 로그</td></tr>
+    </tbody>
+  </table></div>
+  <h3>4.3 예외 처리 정책</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>상황</th><th>동작</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>미지원 패턴 문자열</td><td>무시 + 경고 로그</td><td>햅틱은 보조 피드백이라 실패해도 화면 흐름을 멈추면 안 된다</td></tr>
+      <tr><td>햅틱 미지원 기기</td><td>무시 + 로그</td><td>같은 이유. 시뮬레이터·에뮬레이터에서도 앱이 돌아야 한다</td></tr>
+      <tr><td>엔진·플레이어 생성 실패 (iOS)</td><td>해당 호출만 중단 + 오류 로그</td><td>다음 호출에서 다시 시도할 수 있게 상태를 남기지 않는다</td></tr>
+      <tr><td>비네이티브 플랫폼</td><td>오류를 던진다</td><td>잘못된 환경에서 쓰고 있다는 사실은 개발 중에 바로 알아야 한다</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="arch">
+  <h2>5. 구조 설계</h2>
+  <h3>5.1 호출 구조</h3>
+  <p>앱의 호출은 공개 진입점을 거쳐 플랫폼별 파일로 갈라지고, 네이티브 플랫폼에서는 Codegen이 만든 인터페이스를 통해 직접 작성한 구현까지 내려갑니다. 파란 상자가 직접 작성하는 코드, 점선 상자가 Codegen 생성물입니다.</p>
+  <div class="stack">
+    <div class="row"><div class="lv">앱</div><div class="bx"><div class="b"><b>trigger('success')</b><span>example 앱 또는 사용하는 앱</span></div></div></div>
+    <div class="down">↓</div>
+    <div class="row"><div class="lv">공개 진입점</div><div class="bx"><div class="b me"><b>src/index.tsx</b><span><code>export { trigger } from './trigger'</code></span></div></div></div>
+    <div class="down">↓ 번들러가 플랫폼에 맞는 파일을 고름</div>
+    <div class="row"><div class="lv">JS 래퍼</div><div class="bx"><div class="b me"><b>trigger.native.tsx</b><span>iOS · Android: 네이티브 모듈 호출</span></div><div class="b me"><b>trigger.tsx</b><span>web 등: 지원하지 않는다는 오류</span></div></div></div>
+    <div class="down">↓ iOS · Android</div>
+    <div class="row"><div class="lv">계약</div><div class="bx"><div class="b me"><b>NativeRnHaptics.ts</b><span>TurboModule Spec, <code>getEnforcing('RnHaptics')</code></span></div></div></div>
+    <div class="down">↓ Codegen</div>
+    <div class="row"><div class="lv">생성 인터페이스</div><div class="bx"><div class="b gen"><b>RnHapticsSpec.h</b><span>iOS <code>- (void)trigger:(NSString *)pattern</code></span></div><div class="b gen"><b>NativeRnHapticsSpec.java</b><span>Android <code>abstract void trigger(String)</code></span></div></div></div>
+    <div class="down">↓ 구현</div>
+    <div class="row"><div class="lv">네이티브 구현</div><div class="bx"><div class="b me"><b>ios/RnHaptics.mm</b><span>Core Haptics</span></div><div class="b me"><b>RnHapticsModule.kt</b><span>Vibrator · VibrationEffect</span></div></div></div>
+  </div>
+  <h3>5.2 플랫폼별 재생 단계</h3>
+  <div class="steps">
+    <div>
+      <h4>iOS · Core Haptics</h4>
+      <ol>
+        <li>기기가 햅틱을 지원하는지 확인 <span class="mute">(미지원이면 종료)</span></li>
+        <li>pattern을 강도(0.8 / 0.6 / 1.0)로 변환 <span class="mute">(미지원 pattern이면 종료)</span></li>
+        <li>햅틱 엔진 준비 — 처음 호출 때 만들고 이후 재사용</li>
+        <li>강도 파라미터 하나로 단발(transient) 이벤트 생성</li>
+        <li>이벤트를 패턴으로 묶고 플레이어 생성</li>
+        <li>엔진 시작 후 즉시 재생</li>
+      </ol>
+    </div>
+    <div>
+      <h4>Android · Vibrator</h4>
+      <ol>
+        <li>pattern을 진동 시간(60 / 90 / 130ms)으로 변환 <span class="mute">(미지원 pattern이면 종료)</span></li>
+        <li>Vibrator 얻기 — API 31 이상은 <code>VibratorManager</code>, 미만은 시스템 서비스</li>
+        <li>진동 하드웨어가 있는지 확인 <span class="mute">(없으면 종료)</span></li>
+        <li>API 26 이상은 <code>VibrationEffect.createOneShot</code>(기본 세기), 미만은 호환 경로로 재생</li>
+      </ol>
+    </div>
+  </div>
+  <h3>5.3 파일 구성</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>경로</th><th>역할</th><th>작성</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/NativeRnHaptics.ts</code></td><td>TurboModule Spec. JS와 네이티브의 계약</td><td>직접</td></tr>
+      <tr><td><code>src/index.tsx</code></td><td>공개 진입점</td><td>직접</td></tr>
+      <tr><td><code>src/trigger.native.tsx</code> · <code>src/trigger.tsx</code></td><td>플랫폼별 JS 래퍼</td><td>직접</td></tr>
+      <tr><td><code>ios/RnHaptics.mm</code></td><td>iOS 구현과 TurboModule 등록</td><td>직접 (등록 코드는 스캐폴딩)</td></tr>
+      <tr><td><code>android/.../RnHapticsModule.kt</code></td><td>Android 구현</td><td>직접</td></tr>
+      <tr><td><code>android/src/main/AndroidManifest.xml</code></td><td><code>VIBRATE</code> 권한 선언. 앱 Manifest에 병합된다</td><td>확인</td></tr>
+      <tr><td><code>RnHaptics.podspec</code></td><td>iOS 빌드 설정, 시스템 프레임워크 링크</td><td>직접</td></tr>
+      <tr><td><code>example/</code></td><td>라이브러리를 확인하는 앱</td><td>스캐폴딩 + 수정</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="screen">
+  <h2>6. 예제 앱 화면</h2>
+  <p>라이브러리라서 화면은 동작 확인용 example 앱 하나입니다. 버튼마다 하나의 pattern을 호출하고, 결과는 손에 느껴지는 진동과 Xcode 콘솔·Logcat 로그로 확인합니다.</p>
+  <article class="sb">
+    <div class="scroll"><table><tbody>
+      <tr><th>화면 ID</th><td class="id">SCR-01</td><th>화면명</th><td>햅틱 테스트</td></tr>
+      <tr><th>파일</th><td colspan="3"><code>example/src/App.tsx</code></td></tr>
+      <tr><th>관련 요구사항</th><td colspan="3">F2, F3, F6</td></tr>
+    </tbody></table></div>
+    <div class="sbody">
+      <figure class="mfig">
+        <div class="phone"><div class="view mockview still">
+          <div class="mock">
+            <div class="ttl"><i class="no" style="left:-34px">1</i>햅틱 테스트</div>
+            <div class="btns">
+              <div class="btn"><i class="no">2</i>success</div>
+              <div class="btn">warning</div>
+              <div class="btn">error</div>
+              <div class="btn"><i class="no">3</i>unknown</div>
+            </div>
+          </div>
+        </div></div>
+        <p>화면 구성도 (React Native 기본 Button)</p>
+      </figure>
+      <div>
+        <table class="desc"><thead><tr><th class="c">순번</th><th>항목</th><th>설명</th></tr></thead><tbody>
+          <tr><td class="c">1</td><td>제목</td><td>화면 가운데 정렬. 별도 내비게이션 없음</td></tr>
+          <tr><td class="c">2</td><td>패턴 버튼</td><td><code>success</code> · <code>warning</code> · <code>error</code>. 누르면 같은 이름의 pattern으로 <code>trigger</code> 호출</td></tr>
+          <tr><td class="c">3</td><td>미지원 버튼</td><td><code>unknown</code>을 보내 진동 없이 경고 로그만 남는지 확인</td></tr>
+        </tbody></table>
+        <div class="policy"><h4>정책·규칙</h4>
+          <p><b>확인 방법</b> · 진동은 실기기에서만 확인한다. 시뮬레이터·에뮬레이터는 호출과 로그 확인용이다.</p>
+          <p><b>연속 호출</b> · 같은 버튼을 빠르게 여러 번 눌러도 매번 재생되고 앱이 멈추지 않아야 한다.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section id="verify">
+  <h2>7. 검증 계획</h2>
+  <p>검증 계층마다 증명하는 범위가 다르므로, 하나가 통과했다고 다른 계층까지 확인된 것으로 보지 않습니다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>계층</th><th>도구</th><th>증명하는 것</th><th>증명하지 않는 것</th><th>관련 기준</th></tr></thead>
+    <tbody>
+      <tr><td class="id">정적 검사</td><td>TypeScript, ESLint</td><td>Spec · 래퍼 · example 사이 타입이 맞음</td><td>네이티브 컴파일</td><td>S5</td></tr>
+      <tr><td class="id">JS 단위</td><td>Jest + mock</td><td>래퍼가 pattern을 그대로 넘김, fallback이 오류를 던짐</td><td>실제 진동</td><td>S4</td></tr>
+      <tr><td class="id">네이티브 빌드</td><td>Gradle, Xcode (CI)</td><td>Spec과 구현 시그니처 일치, 프레임워크 링크</td><td>런타임 동작</td><td>S1, S5</td></tr>
+      <tr><td class="id">실기기</td><td>example 앱, iPhone · Android 기기</td><td>패턴별 재생, 미지원 입력, 연속 호출</td><td>모든 기기·OS 버전</td><td>S2, S3</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="tech">
+  <h2>8. 기술 결정</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>번호</th><th>결정</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td class="id">TD-01</td><td>TurboModule + Codegen</td><td>New Architecture의 표준 방식. Spec 하나에서 두 플랫폼 인터페이스가 생성되어 시그니처가 어긋나면 빌드에서 바로 드러난다</td></tr>
+      <tr><td class="id">TD-02</td><td>create-react-native-library로 시작</td><td>TurboModule 등록 코드, example 앱, builder-bob 빌드, CI 틀을 표준 구성으로 받고 직접 작성할 부분(Spec · 구현)에 집중한다</td></tr>
+      <tr><td class="id">TD-03</td><td>iOS Core Haptics</td><td>강도를 0–1 숫자로 지정할 수 있어 pattern별 차이를 값으로 정의하기 쉽다</td></tr>
+      <tr><td class="id">TD-04</td><td>Android <code>VibrationEffect.createOneShot</code>, 기본 세기</td><td>세기 조절은 기기마다 지원이 달라, 지원 범위가 넓은 진동 시간으로 패턴을 구분한다</td></tr>
+      <tr><td class="id">TD-05</td><td><code>.native.tsx</code> / <code>.tsx</code> 파일 분리</td><td>네이티브가 아닌 환경에서 모듈 조회 오류 대신 의도한 메시지를 준다</td></tr>
+      <tr><td class="id">TD-06</td><td>pattern은 <code>string</code>, 검증은 네이티브에서</td><td>Codegen 계약을 단순하게 두고 미지원 값 처리를 한 곳(네이티브 분기)에 모은다. 타입 제한은 후속 과제로 둔다</td></tr>
+      <tr><td class="id">TD-07</td><td>npm 미배포</td><td>사용처가 개인 앱이라 레지스트리 운영 부담 없이 저장소에서 관리한다</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">계획 당시 기술 스택: React Native 0.81 · TypeScript · iOS Swift(예정) · Android Kotlin · Jest · react-native-builder-bob · GitHub Actions</p>
+</section>
+
+<section id="schedule">
+  <h2>9. 일정</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>단계</th><th>내용</th><th>관련 항목</th></tr></thead>
+    <tbody>
+      <tr><td class="id">1. 준비</td><td>New Architecture · TurboModule · Codegen 개념 정리, 스캐폴딩, 저장소 연결, 개발 환경 재현</td><td>TD-01, TD-02</td></tr>
+      <tr><td class="id">2. 계약</td><td>Spec을 <code>trigger</code>로 교체, Codegen 생성물 확인, 양쪽 빈 구현으로 빌드 통과</td><td>F1, S1</td></tr>
+      <tr><td class="id">3. iOS</td><td>Core Haptics 구현, 실기기 확인</td><td>F2–F4, S2</td></tr>
+      <tr><td class="id">4. Android</td><td>Vibrator 구현, 권한 병합 확인, 실기기 확인</td><td>F2–F4, S2</td></tr>
+      <tr><td class="id">5. 검증</td><td>Jest 테스트, 실기기 시나리오(패턴 · 미지원 · 연속 호출)</td><td>F5, S3, S4</td></tr>
+      <tr><td class="id">6. 문서</td><td>README, 개발 가이드, CI 확인</td><td>N4, S5</td></tr>
+      <tr><td class="id">후속</td><td>앱 연동, 패턴 타입 제한, 엔진 복구, 네이티브 단위 테스트</td><td>범위 밖</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">각 단계의 실제 결과와 계획 대비 변경은 <a href="report.html">결과 보고서</a>에 정리했습니다.</p>
+</section>
+</main>
+</div>
+
+<footer>
+  <ul>
+    <li><a href="report.html">결과 보고서</a></li>
+    <li><a href="https://github.com/JunKwon91/rn-haptics">GitHub 저장소</a></li>
+    <li><a href="https://github.com/JunKwon91/rn-haptics/blob/main/CONTRIBUTING.md">개발 가이드</a></li>
+    <li><a href="https://junkwon91.github.io/rn-design-system/">rn-design-system</a></li>
+  </ul>
+</footer>
+
+<script src="assets/plan.js"></script>
+</body>
+</html>
