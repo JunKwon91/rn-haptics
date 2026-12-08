@@ -3,6 +3,23 @@
 React Native New Architecture(TurboModule) 기반의 햅틱 라이브러리입니다.
 iOS에서는 Core Haptics, Android에서는 Vibrator API를 사용하며, `trigger(pattern)` 하나로 햅틱을 요청합니다.
 
+TypeScript Spec에서 Codegen으로 두 플랫폼 인터페이스를 만들고, iOS(Objective-C++)와 Android(Kotlin) 구현을 직접 작성해 실기기에서 검증했습니다.
+
+## 문서
+
+| 문서 | 내용 |
+| --- | --- |
+| [기획서](https://junkwon91.github.io/rn-haptics/) | 목표, 범위와 성공 기준, 요구사항, API·호출 구조 설계, 검증 계획, 기술 결정 |
+| [결과 보고서](https://junkwon91.github.io/rn-haptics/report.html) | 성공 기준 달성, 계획 대비 변경, 실기기·테스트·CI 결과, 문제 해결 기록, 회고, 다음 단계 |
+| [개발 가이드](CONTRIBUTING.md) | 프로젝트 구조, 네이티브 코드 편집 위치, 작업 흐름 |
+
+| 항목 | 결과 |
+| --- | --- |
+| API | `trigger(pattern: string): void` · `success` / `warning` / `error` |
+| 구현 | iOS Objective-C++ · Core Haptics / Android Kotlin · Vibrator |
+| 검증 | iPhone 15 Pro Max(iOS 18.5) · Galaxy S22 Ultra(Android 15) 실기기, Jest 4개 |
+| CI | PR마다 lint·타입 검사 / 테스트 / 라이브러리 빌드 / Android 빌드 / iOS 빌드 |
+
 ## 설치
 
 > 개인 프로젝트용 라이브러리로, npm에는 배포하지 않습니다.

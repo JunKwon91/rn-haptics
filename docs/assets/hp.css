@@ -1,0 +1,50 @@
+/* rn-haptics 문서 전용 추가 스타일 (plan.css 위에 얹는다) */
+
+code{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--head);padding:0 4px;border-radius:3px}
+pre{margin:10px 0;padding:12px 14px;background:#f7f9fc;border:1px solid var(--line);overflow-x:auto;font:13px/1.6 "IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:#7a8496}
+pre.log{background:#1d2330;border-color:#1d2330;color:#d8dee9}
+pre.log .w{color:#f5c26b}
+pre.log .d{color:#8fb8ff}
+.cap{font-size:13px;color:var(--mute);margin:-4px 0 12px}
+
+/* 호출 구조도: 계층 */
+.stack{border:1px solid var(--line);margin:14px 0;font-size:14px}
+.stack .row{display:grid;grid-template-columns:9.5em minmax(0,1fr);border-bottom:1px solid var(--line)}
+.stack .row:last-child{border-bottom:0}
+.stack .lv{background:var(--head);color:var(--navy);font-weight:600;padding:10px 12px;border-right:1px solid var(--line);display:flex;align-items:center}
+.stack .bx{padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.stack .b{border:1px solid var(--line);background:var(--sheet);padding:6px 10px;flex:1 1 12em;display:grid;gap:2px}
+.stack .b b{color:var(--navy);font-weight:600}
+.stack .b span{font-size:12.5px;color:var(--mute)}
+.stack .b.me{border-color:var(--link);background:var(--soft)}
+.stack .b.me b{color:var(--link)}
+.stack .b.gen{border-style:dashed}
+.stack .down{text-align:center;color:var(--mute);font-size:12px;padding:2px 0;background:#fafbfd;border-bottom:1px solid var(--line)}
+
+/* 플랫폼별 재생 단계 */
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.steps>div{border:1px solid var(--line)}
+.steps h4{background:var(--soft);padding:7px 12px;font-size:14px}
+.steps ol{margin:0;padding:10px 12px 10px 2.2em;font-size:14px}
+.steps li{margin:4px 0}
+.steps li.x{color:var(--cutt)}
+
+/* example 앱 화면 (HTML로 그린 와이어프레임) */
+.mock{background:#fff;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:14px/1.4 -apple-system,"IBM Plex Sans KR",sans-serif;color:#111}
+.mock .ttl{font-size:14px}
+.mock .btns{display:grid;gap:10px;justify-items:center}
+.mock .btn{color:#0a7aff;font-size:16px;position:relative}
+.mock .no{position:absolute;left:-30px;top:50%;transform:translateY(-50%);box-shadow:0 0 0 2px #fff}
+.mock .ttl{position:relative}
+.view.mockview{background:#fff}
+
+@media(max-width:760px){
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .stack .row{grid-template-columns:minmax(0,1fr)}
+  .stack .lv{border-right:0;border-bottom:1px solid var(--line)}
+}
+.mfig{margin:0;align-self:start}
+.mfig p{font-size:12px;color:var(--mute);text-align:center;margin:8px 0 0}
+@media(max-width:760px){.mfig{max-width:280px;width:100%;margin:0 auto}}

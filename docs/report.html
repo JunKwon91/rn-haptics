@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rn-haptics 결과 보고서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/plan.css">
+<link rel="stylesheet" href="assets/hp.css">
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <b>rn-haptics</b>
+    <nav class="docs" aria-label="문서"><a href="index.html">기획서</a><a href="report.html" aria-current="page">결과 보고서</a></nav>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="목차">
+  <b>목차</b>
+  <ol>
+    <li><a href="#cover">문서 정보</a></li>
+    <li><a href="#summary">1. 결과 요약</a></li>
+    <li><a href="#criteria">2. 성공 기준 달성</a></li>
+    <li><a href="#changes">3. 계획 대비 변경</a></li>
+    <li><a href="#platform">4. 플랫폼별 결과</a></li>
+    <li><a href="#quality">5. 테스트와 CI</a></li>
+    <li><a href="#issues">6. 문제 해결 기록</a></li>
+    <li><a href="#retro">7. 회고</a></li>
+    <li><a href="#next">8. 다음 단계</a></li>
+  </ol>
+</nav>
+
+<main class="sheet">
+<section class="cover" id="cover">
+  <p class="kind">결과 보고서</p>
+  <h1>rn-haptics v0.1.0 결과 보고서</h1>
+  <p class="lead">기획서에서 정한 범위와 성공 기준에 비추어 구현 결과를 정리한 보고서입니다. 두 플랫폼 실기기 검증 결과, 테스트와 CI, 계획에서 바뀐 점, 개발 중 해결한 문제, 회고와 다음 단계를 담았습니다.</p>
+  <div class="scroll"><table class="info">
+    <tbody>
+      <tr><th>문서명</th><td>rn-haptics 결과 보고서</td><th>버전</th><td>v1.0</td></tr>
+      <tr><th>대상</th><td>라이브러리 0.1.0 (2026년 12월 공개)</td><th>작성</th><td>JunKwon91</td></tr>
+      <tr><th>작성 시점</th><td>저장소 공개 후</td><th>관련 문서</th><td><a href="index.html">기획서</a>, <a href="https://github.com/JunKwon91/rn-haptics/blob/main/CONTRIBUTING.md">개발 가이드</a></td></tr>
+    </tbody>
+  </table></div>
+  <h3>변경 이력</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>버전</th><th>일자</th><th>내용</th></tr></thead>
+    <tbody><tr><td>v1.0</td><td>2026.12.08</td><td>최초 작성</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="summary">
+  <h2>1. 결과 요약</h2>
+  <p class="quote">TypeScript Spec 하나에서 Codegen으로 iOS·Android 인터페이스를 만들고, iOS는 Objective-C++와 Core Haptics, Android는 Kotlin과 Vibrator로 직접 구현했습니다. 세 패턴, 미지원 입력, 연속 호출을 iPhone과 Galaxy 실기기에서 확인했고, 성공 기준 다섯 가지(S1–S5)를 모두 달성했습니다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>항목</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><th>버전</th><td>0.1.0 (npm 미배포, 저장소 공개 2026.12.01)</td></tr>
+      <tr><th>API</th><td><code>trigger(pattern: string): void</code> · 패턴 3종 (<code>success</code> · <code>warning</code> · <code>error</code>)</td></tr>
+      <tr><th>구현</th><td>iOS Objective-C++ · Core Haptics / Android Kotlin · Vibrator · VibrationEffect</td></tr>
+      <tr><th>실기기</th><td>iPhone 15 Pro Max (iOS 18.5) · Galaxy S22 Ultra (Android 15, API 35)</td></tr>
+      <tr><th>품질</th><td>Jest 2개 파일 · 4개 테스트, 타입 검사 · lint 통과, PR마다 CI 5개 job (정적 검사 · 테스트 · 라이브러리 빌드 · Android 빌드 · iOS 빌드)</td></tr>
+      <tr><th>진행</th><td>구현 2026.11.23 – 11.28, PR 7개 머지, 커밋 21개</td></tr>
+      <tr><th>환경</th><td>React Native 0.85.0 · React 19.2.3 · TypeScript · Android minSdk 24 · Yarn 4</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="criteria">
+  <h2>2. 성공 기준 달성</h2>
+  <p class="note"><a href="index.html#scope">기획서 2.2</a>에서 정한 기준입니다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>번호</th><th>기준</th><th class="c">결과</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td class="id">S1</td><td>Spec 하나에서 두 플랫폼 인터페이스 생성</td><td class="c"><span class="tag ok">달성</span></td><td>iOS <code>RnHapticsSpec.h</code>의 <code>- (void)trigger:(NSString *)pattern;</code>, Android <code>NativeRnHapticsSpec.java</code>의 <code>public abstract void trigger(String pattern);</code>을 생성물에서 직접 확인</td></tr>
+      <tr><td class="id">S2</td><td>세 패턴이 두 플랫폼 실기기에서 재생</td><td class="c"><span class="tag ok">달성</span></td><td>두 기기에서 세 버튼 모두 진동 발생. 4장 참고</td></tr>
+      <tr><td class="id">S3</td><td>미지원 패턴·기기에서 앱이 멈추지 않음</td><td class="c"><span class="tag ok">달성</span></td><td><code>unknown</code> 호출 시 두 플랫폼 모두 진동 없이 경고 로그만 남고 앱 오류 없음. 각 버튼 연속 호출에서도 매번 재생</td></tr>
+      <tr><td class="id">S4</td><td>JS 호출 계약 자동 테스트</td><td class="c"><span class="tag ok">달성</span></td><td>인자 전달 3건 + fallback 오류 1건, 4개 모두 통과. 5.1 참고</td></tr>
+      <tr><td class="id">S5</td><td>PR마다 정적 검사 · 테스트 · 빌드</td><td class="c"><span class="tag ok">달성</span></td><td>GitHub Actions 5개 job이 PR과 main push마다 실행. 최근 실행 10회 모두 성공. 5.2 참고</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changes">
+  <h2>3. 계획 대비 변경</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>항목</th><th>계획</th><th class="c">구분</th><th>결과와 이유</th></tr></thead>
+    <tbody>
+      <tr><td class="id">iOS 구현 언어</td><td>Swift</td><td class="c"><span class="tag chg">변경</span></td><td>Objective-C++. 스캐폴딩이 만든 TurboModule 등록 코드(<code>getTurboModule:</code>)가 <code>.mm</code> 파일에 있어, 같은 파일에 구현하면 Swift 연결 파일을 따로 두지 않아도 된다</td></tr>
+      <tr><td class="id">React Native</td><td>0.81</td><td class="c"><span class="tag chg">변경</span></td><td>0.85.0. 스캐폴딩 도구가 만든 example 앱 기준 버전을 그대로 썼다</td></tr>
+      <tr><td class="id">iOS 빌드 설정</td><td>코드에서 import만</td><td class="c"><span class="tag add">추가</span></td><td>podspec에 <code>CoreHaptics</code> 프레임워크 링크를 추가. 6.1 참고</td></tr>
+      <tr><td class="id">example 앱</td><td>패턴 버튼 3개</td><td class="c"><span class="tag add">추가</span></td><td><code>unknown</code> 버튼을 더해 미지원 입력을 실기기에서 바로 확인</td></tr>
+      <tr><td class="id">CI 권한</td><td>스캐폴딩 기본값</td><td class="c"><span class="tag chg">변경</span></td><td>공개 전 워크플로 토큰을 읽기 전용(<code>contents: read</code>)으로 제한</td></tr>
+      <tr><td class="id">네이티브 단위 테스트</td><td>검토</td><td class="c"><span class="tag wait">제외</span></td><td>패턴 분기와 OS 호출이 한 함수에 있어 하드웨어 없이 테스트하려면 구조 분리가 먼저 필요하다. JS 테스트 + 실기기 검증으로 이번 범위를 마치고 후속으로 돌렸다</td></tr>
+      <tr><td class="id">LottoStats 연동</td><td>후속</td><td class="c"><span class="tag wait">미착수</span></td><td>이번 버전은 독립 라이브러리와 example 앱 검증까지로 마무리</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="platform">
+  <h2>4. 플랫폼별 결과</h2>
+  <h3>4.1 실기기 시나리오</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>시나리오</th><th>iOS · iPhone 15 Pro Max / iOS 18.5</th><th>Android · Galaxy S22 Ultra / Android 15</th><th>확인 기준</th></tr></thead>
+    <tbody>
+      <tr><td class="id"><code>success</code></td><td><span class="tag ok">성공</span></td><td><span class="tag ok">성공</span></td><td>버튼 호출 후 진동</td></tr>
+      <tr><td class="id"><code>warning</code></td><td><span class="tag ok">성공</span></td><td><span class="tag ok">성공</span></td><td>버튼 호출 후 진동</td></tr>
+      <tr><td class="id"><code>error</code></td><td><span class="tag ok">성공</span></td><td><span class="tag ok">성공</span></td><td>버튼 호출 후 진동</td></tr>
+      <tr><td class="id"><code>unknown</code></td><td><span class="tag ok">성공</span></td><td><span class="tag ok">성공</span></td><td>진동 없음 + 경고 로그, 앱 오류 없음</td></tr>
+      <tr><td class="id">연속 호출</td><td><span class="tag ok">성공</span></td><td><span class="tag ok">성공</span></td><td>각 버튼을 여러 번 눌러도 매번 진동, 비정상 종료 없음</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">두 기기 모두 example 앱 Debug 빌드로 확인했습니다. Metro 연결은 iOS가 같은 Wi-Fi, Android가 USB와 <code>adb reverse</code>입니다.</p>
+  <h3>4.2 미지원 입력 로그</h3>
+  <p><code>unknown</code> 버튼을 누르면 두 플랫폼 모두 "수신 → 미지원 분기에서 종료" 순서로 로그가 남습니다. JS에서 보낸 문자열이 그대로 네이티브까지 도달했고, 재생 단계 전에 멈췄다는 뜻입니다.</p>
+<pre class="log"><code>[RnHaptics] received pattern: unknown
+[RnHaptics] unknown pattern: unknown</code></pre>
+  <p class="cap">iOS · Xcode 콘솔</p>
+<pre class="log"><code>RnHaptics  junkwon91.rnhaptics.example  <span class="d">D</span>  received pattern: unknown
+RnHaptics  junkwon91.rnhaptics.example  <span class="w">W</span>  unknown pattern: unknown</code></pre>
+  <p class="cap">Android · Logcat. 수신은 디버그(D), 미지원은 경고(W) 레벨로 구분</p>
+  <h3>4.3 구현 결과</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>항목</th><th>iOS</th><th>Android</th></tr></thead>
+    <tbody>
+      <tr><th>파일</th><td><code>ios/RnHaptics.mm</code></td><td><code>android/.../RnHapticsModule.kt</code></td></tr>
+      <tr><th>패턴 표현</th><td>transient 이벤트 강도 0.8 / 0.6 / 1.0</td><td>단발 진동 60 / 90 / 130ms, 기기 기본 세기</td></tr>
+      <tr><th>재사용</th><td>햅틱 엔진을 첫 호출 때 만들고 보관. 유휴 시 시스템이 종료하도록 두고 재생 직전에 다시 시작</td><td>호출마다 시스템 Vibrator를 조회</td></tr>
+      <tr><th>OS 분기</th><td>하드웨어 지원 여부 확인</td><td>API 31 이상 <code>VibratorManager</code>, API 26 이상 <code>VibrationEffect</code>, 그 아래는 호환 경로</td></tr>
+      <tr><th>권한 · 링크</th><td>podspec <code>s.frameworks = 'CoreHaptics'</code></td><td>라이브러리 Manifest의 <code>VIBRATE</code>가 앱 Merged Manifest에 병합되는 것 확인</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="quality">
+  <h2>5. 테스트와 CI</h2>
+  <h3>5.1 Jest 테스트</h3>
+  <p>네이티브 모듈은 mock으로 바꾸고 JS 래퍼의 호출 계약만 검사합니다. 실제 진동은 4장 실기기 검증이 담당합니다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>파일</th><th>테스트</th><th class="c">결과</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="3"><code>trigger.native.test.ts</code></td><td><code>success</code> 패턴을 네이티브 모듈에 그대로 전달한다 (1회 호출, 같은 인자)</td><td class="c"><span class="tag ok">통과</span></td></tr>
+      <tr><td><code>warning</code> 패턴을 네이티브 모듈에 그대로 전달한다</td><td class="c"><span class="tag ok">통과</span></td></tr>
+      <tr><td><code>error</code> 패턴을 네이티브 모듈에 그대로 전달한다</td><td class="c"><span class="tag ok">통과</span></td></tr>
+      <tr><td><code>trigger.fallback.test.ts</code></td><td>지원하지 않는 플랫폼에서는 명시적 오류를 던진다</td><td class="c"><span class="tag ok">통과</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>5.2 CI</h3>
+  <p><code>.github/workflows/ci.yml</code>이 main 대상 PR과 main push마다 실행됩니다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>job</th><th>러너</th><th>실행 내용</th></tr></thead>
+    <tbody>
+      <tr><td class="id">lint</td><td>ubuntu</td><td><code>yarn lint</code>, <code>yarn typecheck</code></td></tr>
+      <tr><td class="id">test</td><td>ubuntu</td><td><code>yarn test --coverage</code></td></tr>
+      <tr><td class="id">build-library</td><td>ubuntu</td><td>react-native-builder-bob으로 module · 타입 선언 빌드</td></tr>
+      <tr><td class="id">build-android</td><td>ubuntu</td><td>example 앱 Android 빌드 (Codegen 포함)</td></tr>
+      <tr><td class="id">build-ios</td><td>macOS</td><td><code>pod install</code> 후 example 앱 iOS 빌드</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="issues">
+  <h2>6. 문제 해결 기록</h2>
+  <h3>6.1 iOS 링크 오류: CHHapticEngine 심볼을 찾지 못함</h3>
+  <div class="scroll"><table><tbody>
+    <tr><th>증상</th><td>컴파일은 통과했지만 링크 단계에서 <code>Undefined symbol: _OBJC_CLASS_$_CHHapticEngine</code>, <code>Linker command failed</code></td></tr>
+    <tr><th>원인</th><td><code>#import &lt;CoreHaptics/CoreHaptics.h&gt;</code>는 선언만 가져오고, 프레임워크 바이너리 링크는 라이브러리 podspec이 정한다. podspec에 CoreHaptics가 없었다</td></tr>
+    <tr><th>해결</th><td><code>RnHaptics.podspec</code>에 <code>s.frameworks = 'CoreHaptics'</code> 추가 → <code>pod install</code> → 다시 빌드</td></tr>
+    <tr><th>배운 점</th><td>컴파일(선언) · 링크(바이너리) · 설치 · 실행 · 실제 진동은 서로 다른 단계라, 오류 메시지가 어느 단계인지부터 가린다</td></tr>
+  </tbody></table></div>
+  <h3>6.2 Android 실기기에서 JS 번들을 불러오지 못함</h3>
+  <div class="scroll"><table><tbody>
+    <tr><th>증상</th><td>빌드와 설치는 성공했지만 실행하자 <code>Unable to load script</code></td></tr>
+    <tr><th>원인</th><td>Metro는 Mac의 8081 포트에서 돌고 있었지만, 실기기에서 <code>localhost</code>는 기기 자신이다. 실기기와 에뮬레이터가 함께 연결돼 있어 포트 연결 대상도 정해지지 않았다</td></tr>
+    <tr><th>해결</th><td><code>adb devices</code>로 실기기 시리얼 확인 → <code>adb -s &lt;시리얼&gt; reverse tcp:8081 tcp:8081</code> → 앱 다시 로드</td></tr>
+  </tbody></table></div>
+  <h3>6.3 iOS 실기기가 Metro에 연결되지 않음</h3>
+  <div class="scroll"><table><tbody>
+    <tr><th>증상</th><td>Metro에 <code>No apps connected</code></td></tr>
+    <tr><th>원인</th><td>iOS 실기기는 빌드 때 기록된 Mac IP로 Wi-Fi를 통해 접속하는데, iPhone이 다른 네트워크에 있었다. Android의 <code>adb reverse</code> 같은 USB 포트 연결은 없다</td></tr>
+    <tr><th>해결</th><td>iPhone과 Mac을 같은 Wi-Fi에 연결. README의 개발 절차에 두 플랫폼 연결 방법을 적었다</td></tr>
+  </tbody></table></div>
+  <h3>6.4 fallback 테스트가 네이티브 파일을 불러옴</h3>
+  <div class="scroll"><table><tbody>
+    <tr><th>증상</th><td>fallback 테스트 파일 전체가 <code>TurboModuleRegistry.getEnforcing(...): 'RnHaptics' could not be found</code>로 실패</td></tr>
+    <tr><th>원인</th><td>React Native Jest preset의 기본 플랫폼이 iOS라 <code>'../trigger'</code>가 <code>trigger.native.tsx</code>로 해석됐다. <code>'../trigger.tsx'</code>로 직접 import하면 TypeScript 설정상 타입 오류가 난다</td></tr>
+    <tr><th>해결</th><td><code>jest.requireActual&lt;typeof import('../trigger')&gt;('../trigger.tsx')</code>로 런타임은 확장자 경로로, 타입은 <code>import()</code> 타입으로 가져와 Jest · tsc · ESLint를 모두 통과</td></tr>
+  </tbody></table></div>
+  <h3>6.5 테스트는 통과하지만 타입 검사가 실패</h3>
+  <div class="scroll"><table><tbody>
+    <tr><th>증상</th><td><code>yarn test</code>는 통과하고 <code>yarn typecheck</code>에서 <code>Cannot find name 'jest'</code></td></tr>
+    <tr><th>원인</th><td>저장소에 <code>@types/jest</code>가 없어 전역 <code>jest</code> · <code>describe</code> 타입이 없는데, tsconfig는 테스트 파일까지 검사한다</td></tr>
+    <tr><th>해결</th><td>타입 패키지를 추가하지 않고 테스트 파일에서 <code>@jest/globals</code>로 필요한 API만 import. mock 함수는 <code>jest.mocked()</code>로 원래 타입을 유지</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="retro">
+  <h2>7. 회고</h2>
+  <h3>7.1 진행 지표</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>지표</th><th>값</th></tr></thead>
+    <tbody>
+      <tr><th>구현 기간</th><td>2026.11.23 (Spec 교체) – 11.28 (테스트 · 문서)</td></tr>
+      <tr><th>PR</th><td>7개 (Spec · iOS · Android · 테스트 · example · 문서 · 공개 정리)</td></tr>
+      <tr><th>테스트</th><td>Jest 4개, 실기기 시나리오 5종 × 2개 플랫폼</td></tr>
+      <tr><th>해결한 문제</th><td>5건 (6장)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>7.2 잘한 점</h3>
+  <ul>
+    <li>Spec을 먼저 바꾸고 양쪽에 빈 구현을 넣어 빌드를 통과시킨 뒤 플랫폼별 구현으로 넘어가, 계약 문제와 구현 문제를 섞지 않았다</li>
+    <li>검증 계층마다 무엇을 증명하는지 나눠 기록해, Jest 통과를 실제 진동으로 착각하지 않았다</li>
+    <li>미지원 입력을 example 앱 버튼으로 만들어 두 플랫폼에서 같은 시나리오로 확인했다</li>
+    <li>기능 단위로 브랜치와 PR을 나누고, 모든 PR에서 5개 CI job이 통과한 뒤 머지했다</li>
+  </ul>
+  <h3>7.3 아쉬운 점</h3>
+  <ul>
+    <li>세 패턴의 체감 차이를 기록하지 않았다. 진동이 나는지까지만 확인해, 강도·길이 값이 의도한 만큼 구분되는지는 근거가 없다</li>
+    <li>pattern이 <code>string</code>이라 오타가 나도 컴파일 단계에서 잡히지 않고, 실행 중 경고 로그로만 드러난다</li>
+    <li>iOS 햅틱 엔진이 시스템에 의해 멈추거나 초기화될 때의 복구 처리를 넣지 않았다</li>
+    <li>iOS는 강도, Android는 길이로 구분해 같은 pattern의 체감이 플랫폼마다 다르다</li>
+  </ul>
+  <h3>7.4 다음 프로젝트에 적용할 점</h3>
+  <ul>
+    <li>네이티브 모듈은 입력 → 값 결정 로직을 OS 호출과 분리해 두어 JUnit · XCTest로 바로 검사할 수 있게 한다</li>
+    <li>실기기 검증 표에 "동작 여부"뿐 아니라 "기대한 차이가 느껴지는가" 항목을 처음부터 넣는다</li>
+    <li>공개 API는 처음부터 리터럴 유니온 타입으로 설계하고, 넓은 입력이 필요하면 그때 연다</li>
+  </ul>
+</section>
+
+<section id="next">
+  <h2>8. 다음 단계</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>번호</th><th>우선순위</th><th>작업</th><th>완료 기준</th></tr></thead>
+    <tbody>
+      <tr><td class="id">H-03</td><td>높음</td><td>LottoStats 등 별도 앱에 연결</td><td>설치 · 네이티브 재빌드 · 버튼 호출을 iOS · Android에서 확인하고 설치 방법을 README에 반영</td></tr>
+      <tr><td class="id">H-04</td><td>중간</td><td>iOS 햅틱 엔진 중단 · 초기화 복구</td><td>백그라운드 전환과 복귀를 반복한 뒤에도 정상 재생, 복구 로그 확보</td></tr>
+      <tr><td class="id">H-05</td><td>중간</td><td>패턴 타입 제한</td><td><code>'success' | 'warning' | 'error'</code> 타입 도입 여부 결정, Jest · 실기기 회귀 확인</td></tr>
+      <tr><td class="id">H-06</td><td>중간</td><td>Android 패턴 매핑 단위 테스트</td><td>pattern → 진동 시간을 순수 함수로 분리하고 JUnit으로 검사, CI에 추가</td></tr>
+      <tr><td class="id">H-07</td><td>낮음</td><td>사용자 정의 햅틱 패턴</td><td>두 플랫폼 표현 범위 비교 후 별도 버전으로 설계</td></tr>
+      <tr><td class="id">H-08</td><td>낮음</td><td>검증 기기 · OS · RN 버전 확대</td><td>테스트 매트릭스에 환경과 결과 기록</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">기능은 하나씩 진행하고, 기능마다 테스트 · 문서 · PR을 함께 갱신합니다.</p>
+</section>
+</main>
+</div>
+
+<footer>
+  <ul>
+    <li><a href="index.html">기획서</a></li>
+    <li><a href="https://github.com/JunKwon91/rn-haptics">GitHub 저장소</a></li>
+    <li><a href="https://github.com/JunKwon91/rn-haptics/blob/main/CONTRIBUTING.md">개발 가이드</a></li>
+    <li><a href="https://junkwon91.github.io/rn-design-system/">rn-design-system</a></li>
+  </ul>
+</footer>
+
+<script src="assets/plan.js"></script>
+</body>
+</html>
